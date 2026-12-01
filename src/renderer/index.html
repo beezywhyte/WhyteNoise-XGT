@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhyteNoise-X — Windows Studio DAW</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- TRANSPORT -->
+<div class="transport">
+  <div class="brand">WHYTENOISE-X <span class="version" id="appVersion">v2.1.0</span></div>
+  <button class="btn" id="btnPlay">▶ PLAY</button>
+  <button class="btn" id="btnStop">■ STOP</button>
+  <button class="btn active" id="btnMode" title="Switch between Pattern Loop and 16-Bar Song Timeline">MODE: PAT</button>
+  <button class="btn" id="btnMetro">🔔 CLICK</button>
+  <button class="btn" id="btnWavRec">● REC WAV</button>
+
+  <div class="lcd">
+    <span>BPM</span><input type="number" id="bpmInput" value="124" min="40" max="240">
+    <button class="mini-btn" id="btnTap">TAP</button>
+    <span>SWG</span><input type="range" id="swingInput" min="0" max="0.4" step="0.02" value="0" style="width:45px">
+    <span id="barCounter">01:01</span>
+  </div>
+
+  <button class="btn" id="btnSaveProj">💾 SAVE</button>
+  <button class="btn" id="btnLoadProj">📂 LOAD</button>
+  <input type="file" id="loadFileInput" accept=".json" style="display:none">
+  <input type="file" id="sampleFileInput" accept="audio/*" style="display:none">
+
+  <div class="vis-wrap">
+    <div class="midi-badge" id="midiStatus">MIDI: Standby</div>
+    <canvas id="spectrum" width="165" height="30"></canvas>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="arranger">🎬 SONG TIMELINE & PIANO ROLL</div>
+  <div class="tab" data-tab="drums">🥁 DRUMS & SAMPLE PADS</div>
+  <div class="tab" data-tab="looper">🔁 4-DECK LOOPER</div>
+  <div class="tab" data-tab="vocal">🎤 AUTO-TUNE & VOCAL FX</div>
+  <div class="tab" data-tab="synth">🎹 INSTRUMENTS</div>
+  <div class="tab" data-tab="fx">🎛️ MASTER FX & MIXER</div>
+</div>
+
+<div class="workspace">
+
+  <!-- TAB 1: SONG ARRANGER + PIANO ROLL -->
+  <div class="panel active" id="panel-arranger">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">16-Bar Drag & Drop Song Arranger (Switch Transport to MODE: SONG to Play Full Arrangement)</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn" id="btnLoadDemoSong">🎵 Demo Arrangement</button>
+          <button class="btn" id="btnClearSong">✖ Clear Timeline</button>
+        </div>
+      </div>
+      <div class="palette" id="clipPalette">
+        <span style="font-size:11px;color:var(--muted)">Drag onto timeline (or click clip then click bars):</span>
+        <div class="clip-chip c-drum selected" draggable="true" data-type="drum" data-val="0">Drum A</div>
+        <div class="clip-chip c-drum" draggable="true" data-type="drum" data-val="1">Drum B</div>
+        <div class="clip-chip c-drum" draggable="true" data-type="drum" data-val="2">Drum C</div>
+        <div class="clip-chip c-drum" draggable="true" data-type="drum" data-val="3">Drum D</div>
+        <div class="clip-chip c-piano" draggable="true" data-type="piano" data-val="0">Piano A</div>
+        <div class="clip-chip c-piano" draggable="true" data-type="piano" data-val="1">Piano B</div>
+        <div class="clip-chip c-piano" draggable="true" data-type="piano" data-val="2">Piano C</div>
+        <div class="clip-chip c-piano" draggable="true" data-type="piano" data-val="3">Piano D</div>
+        <div class="clip-chip c-loop" draggable="true" data-type="loop" data-val="1">Looper ON</div>
+        <div class="clip-chip" style="background:#ef4444;color:#fff" draggable="true" data-type="erase" data-val="-1">Eraser</div>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Polyphonic Piano Roll (Chords & Melodies)</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:11px;color:var(--muted)">PATTERN:</span>
+          <button class="btn pr-bank-btn active" data-pbank="0">A</button>
+          <button class="btn pr-bank-btn" data-pbank="1">B</button>
+          <button class="btn pr-bank-btn" data-pbank="2">C</button>
+          <button class="btn pr-bank-btn" data-pbank="3">D</button>
+          <button class="btn active" id="btnPrEnable">PIANO ROLL: ON</button>
+          <button class="btn" id="btnPrChords">🎹 Load Chords</button>
+          <button class="btn" id="btnPrClear">✖ Clear</button>
+        </div>
+      </div>
+      <div class="pr-wrap" id="pianoRoll"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: DRUM MACHINE + CUSTOM SAMPLE DROP -->
+  <div class="panel" id="panel-drums">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">8-Track Drum Synth & Custom .WAV/.MP3 Sample Pads (Drag Audio Files Onto Any Pad!)</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:11px;color:var(--muted)">BANK:</span>
+          <button class="btn bank-btn active" data-bank="0">A</button>
+          <button class="btn bank-btn" data-bank="1">B</button>
+          <button class="btn bank-btn" data-bank="2">C</button>
+          <button class="btn bank-btn" data-bank="3">D</button>
+          <select id="drumPreset">
+            <option value="">Beat Preset...</option>
+            <option value="trap">Trap / 808</option>
+            <option value="house">House 4/4</option>
+            <option value="boombap">Boom Bap</option>
+            <option value="dnb">Drum & Bass</option>
+          </select>
+          <button class="btn" id="btnDrumRand">🎲 Rand</button>
+          <button class="btn" id="btnDrumClear">✖ Clear</button>
+        </div>
+      </div>
+      <div class="step-nums">
+        <div style="text-align:left;padding-left:6px">PAD (DROP .WAV/.MP3)</div>
+        <div>M/S</div><div>VOL</div><div>PITCH</div>
+        <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div>
+        <div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div><div>15</div><div>16</div>
+      </div>
+      <div id="drumGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LOOPER -->
+  <div class="panel" id="panel-looper">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Quantized 4-Deck Live & Resampling Looper</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="looperSource">
+            <option value="internal">Internal Studio Bus (Drums + Synth + Tuned Vocals)</option>
+            <option value="mic">Raw Microphone Input</option>
+          </select>
+          <select id="looperBars">
+            <option value="1">1 Bar</option>
+            <option value="2" selected>2 Bars</option>
+            <option value="4">4 Bars</option>
+          </select>
+          <button class="btn" id="btnEnableMic">🎙 Enable Mic</button>
+          <span id="micStatus" style="font-size:11px;color:var(--muted)">Internal Bus</span>
+        </div>
+      </div>
+      <div class="looper-grid" id="looperGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LIVE AUTO-TUNE & VOCAL FORMANT FX -->
+  <div class="panel" id="panel-vocal">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Microphone Auto-Tune, Pitch Shifter & Formant Vocal Processor</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn" id="btnVocalStart">🎙 START VOCAL MIC</button>
+          <button class="btn" id="btnVocalMon">🎧 MONITOR: OFF (Use Headphones)</button>
+          <button class="btn active" id="btnAutoTuneOn">AUTO-TUNE: ON</button>
+        </div>
+      </div>
+
+      <div class="tuner-display">
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-align:center">DETECTED INPUT</div>
+          <div class="tuner-note" id="tunerIn">--</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px">PITCH CORRECTION METER</div>
+          <div class="cents-meter"><div class="cents-needle" id="centsNeedle"></div></div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px" id="tunerHz">0.0 Hz</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-align:center">SNAPPED TARGET</div>
+          <div class="tuner-target" id="tunerOut">--</div>
+        </div>
+      </div>
+
+      <div class="grid-auto">
+        <div class="knob-box">
+          <div class="knob-label"><span>Scale Root Key</span></div>
+          <select id="atRoot" style="width:100%">
+            <option value="0">C</option><option value="1">C# / Db</option><option value="2">D</option>
+            <option value="3">D# / Eb</option><option value="4">E</option><option value="5">F</option>
+            <option value="6">F# / Gb</option><option value="7">G</option><option value="8">G# / Ab</option>
+            <option value="9">A</option><option value="10">A# / Bb</option><option value="11">B</option>
+          </select>
+        </div>
+        <div class="knob-box">
+          <div class="knob-label"><span>Musical Scale</span></div>
+          <select id="atScale" style="width:100%">
+            <option value="minor">Natural Minor (Trap/Pop)</option>
+            <option value="major">Major</option>
+            <option value="pentatonic">Minor Pentatonic</option>
+            <option value="chromatic">Chromatic (All Notes)</option>
+          </select>
+        </div>
+        <div class="knob-box">
+          <div class="knob-label"><span>Retune Strength</span><span id="valAtStr">90%</span></div>
+          <input type="range" id="atStrength" min="0" max="1" step="0.02" value="0.9">
+        </div>
+        <div class="knob-box">
+          <div class="knob-label"><span>Manual Pitch Shift</span><span id="valAtSemi">0 st</span></div>
+          <input type="range" id="atSemi" min="-12" max="12" step="1" value="0">
+        </div>
+        <div class="knob-box">
+          <div class="knob-label"><span>Formant Shift (Voice Tone)</span><span id="valAtFormant">0%</span></div>
+          <input type="range" id="atFormant" min="-50" max="50" step="1" value="0">
+        </div>
+        <div class="knob-box">
+          <div class="knob-label"><span>Vocal Gain</span><span id="valVocalGain">100%</span></div>
+          <input type="range" id="vocalGain" min="0" max="2" step="0.05" value="1">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: INSTRUMENTS -->
+  <div class="panel" id="panel-synth">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Polyphonic Multi-Instrument Synth Engine (Feeds Live Keyboard & Piano Roll)</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="instrumentSelect">
+            <option value="epiano">Electric Piano (FM Tines)</option>
+            <option value="supersaw">Analog SuperSaw Lead</option>
+            <option value="sub808">Deep 808 / Sub Bass</option>
+            <option value="strings">Warm String Ensemble</option>
+            <option value="organ">Hammond B3 Organ</option>
+            <option value="pluck">Acoustic / Synth Pluck</option>
+            <option value="acid">Acid 303 Bass</option>
+            <option value="pad">Ethereal Cyber Pad</option>
+          </select>
+          <button class="btn" id="octDown">-1 Oct</button>
+          <span id="octDisplay" style="font-family:monospace;color:var(--cyan)">C3</span>
+          <button class="btn" id="octUp">+1 Oct</button>
+        </div>
+      </div>
+      <div class="grid-auto">
+        <div class="knob-box"><div class="knob-label"><span>Attack</span><span id="valAtk">0.01s</span></div><input type="range" id="synthAtk" min="0.005" max="1.2" step="0.005" value="0.01"></div>
+        <div class="knob-box"><div class="knob-label"><span>Decay</span><span id="valDec">0.25s</span></div><input type="range" id="synthDec" min="0.05" max="2.0" step="0.01" value="0.25"></div>
+        <div class="knob-box"><div class="knob-label"><span>Sustain</span><span id="valSus">0.55</span></div><input type="range" id="synthSus" min="0" max="1" step="0.02" value="0.55"></div>
+        <div class="knob-box"><div class="knob-label"><span>Release</span><span id="valRel">0.35s</span></div><input type="range" id="synthRel" min="0.05" max="2.5" step="0.02" value="0.35"></div>
+        <div class="knob-box"><div class="knob-label"><span>Filter Cutoff</span><span id="valCut">4500 Hz</span></div><input type="range" id="synthCut" min="120" max="14000" step="10" value="4500"></div>
+        <div class="knob-box"><div class="knob-label"><span>Resonance</span><span id="valRes">2.0</span></div><input type="range" id="synthRes" min="0.5" max="18" step="0.2" value="2.0"></div>
+      </div>
+      <div class="keyboard" id="pianoKeyboard"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: FX & MIXER -->
+  <div class="panel" id="panel-fx">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Studio Bus Mixer</div></div>
+      <div class="grid-auto">
+        <div class="knob-box"><div class="knob-label"><span>DRUM BUS</span><span id="valBusDrum">85%</span></div><input type="range" id="busDrum" min="0" max="1.2" step="0.01" value="0.85"></div>
+        <div class="knob-box"><div class="knob-label"><span>SYNTH BUS</span><span id="valBusSynth">80%</span></div><input type="range" id="busSynth" min="0" max="1.2" step="0.01" value="0.80"></div>
+        <div class="knob-box"><div class="knob-label"><span>LOOPER BUS</span><span id="valBusLoop">90%</span></div><input type="range" id="busLoop" min="0" max="1.2" step="0.01" value="0.90"></div>
+        <div class="knob-box"><div class="knob-label"><span>MASTER OUT</span><span id="valBusMaster">90%</span></div><input type="range" id="busMaster" min="0" max="1.2" step="0.01" value="0.90"></div>
+      </div>
+    </div>
+    <div class="fx-grid">
+      <div class="fx-unit">
+        <div class="fx-title">1. 3-BAND PARAMETRIC EQ</div>
+        <div class="knob-label"><span>Low (100Hz)</span><span id="valEqLow">0 dB</span></div><input type="range" id="eqLow" min="-15" max="15" step="0.5" value="0">
+        <div class="knob-label"><span>Mid (1kHz)</span><span id="valEqMid">0 dB</span></div><input type="range" id="eqMid" min="-15" max="15" step="0.5" value="0">
+        <div class="knob-label"><span>High (8kHz)</span><span id="valEqHigh">0 dB</span></div><input type="range" id="eqHigh" min="-15" max="15" step="0.5" value="0">
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title">2. TUBE OVERDRIVE</div>
+        <div class="knob-label"><span>Drive</span><span id="valDistDrive">0%</span></div><input type="range" id="distDrive" min="0" max="100" step="1" value="0">
+        <div class="knob-label"><span>Mix</span><span id="valDistMix">0%</span></div><input type="range" id="distMix" min="0" max="1" step="0.02" value="0">
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title">3. STEREO CHORUS</div>
+        <div class="knob-label"><span>Rate</span><span id="valChorRate">1.5 Hz</span></div><input type="range" id="chorRate" min="0.1" max="8" step="0.1" value="1.5">
+        <div class="knob-label"><span>Mix</span><span id="valChorMix">0%</span></div><input type="range" id="chorMix" min="0" max="0.8" step="0.02" value="0">
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title">4. FEEDBACK DELAY</div>
+        <div class="knob-label"><span>Time</span><span id="valDelTime">375 ms</span></div><input type="range" id="delTime" min="0.05" max="1" step="0.01" value="0.375">
+        <div class="knob-label"><span>Feedback</span><span id="valDelFb">35%</span></div><input type="range" id="delFb" min="0" max="0.85" step="0.02" value="0.35">
+        <div class="knob-label"><span>Mix</span><span id="valDelMix">15%</span></div><input type="range" id="delMix" min="0" max="0.8" step="0.02" value="0.15">
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title">5. CONVOLUTION REVERB</div>
+        <div class="knob-label"><span>Room Decay</span><span id="valRevSize">2.2 s</span></div><input type="range" id="revSize" min="0.4" max="5" step="0.2" value="2.2">
+        <div class="knob-label"><span>Mix</span><span id="valRevMix">18%</span></div><input type="range" id="revMix" min="0" max="0.9" step="0.02" value="0.18">
+      </div>
+      <div class="fx-unit">
+        <div class="fx-title">6. MASTER COMPRESSOR</div>
+        <div class="knob-label"><span>Threshold</span><span id="valCompThresh">-12 dB</span></div><input type="range" id="compThresh" min="-40" max="0" step="1" value="-12">
+        <div class="knob-label"><span>Ratio</span><span id="valCompRatio">4:1</span></div><input type="range" id="compRatio" min="1" max="20" step="0.5" value="4">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Classic scripts, project.js first: ES modules are deliberately
+     avoided because Electron loads this page over file://, where
+     module scripts are unreliable. See README. -->
+<script src="./js/project.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
