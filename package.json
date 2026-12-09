@@ -1,6 +1,6 @@
 {
   "name": "whytenoise-x",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "WhyteNoise-X — Windows studio DAW: 16-bar song arranger, polyphonic piano roll, 8-track drum synth with custom samples, 4-deck looper, live auto-tune / vocal FX, 8-instrument synth, master FX chain, MIDI in, WAV export.",
   "main": "src/main.js",
   "scripts": {
@@ -13,7 +13,8 @@
     "appId": "com.buesing.whytenoise-x",
     "productName": "WhyteNoise-X",
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "assets/icon.ico"
     },
     "files": [
       "src/**/*",

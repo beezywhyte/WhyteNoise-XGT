@@ -1,6 +1,6 @@
 # WhyteNoise-X
 
-Version 2.1.0.
+Version 3.0.0.
 
 Windows studio DAW by Barret Buesing (DJ Beezy Whyte).
 
@@ -13,7 +13,7 @@ Formerly SonarX — renamed WhyteNoise-X to avoid confusion with Cakewalk SONAR.
 | Folder | `src/` | `WhyteNoiseNativeDAW/` |
 | Tech | Electron + Web Audio | C++17 + JUCE 9 |
 | What it is | The full DAW: 16-bar song arranger, polyphonic piano roll, 8-track drum synth with custom `.wav`/`.mp3` sample pads, 4-deck looper, live auto-tune / vocal FX, 8-instrument synth, master FX chain (EQ, overdrive, chorus, delay, reverb, compressor), MIDI in, WAV export, project save/load | A **starter** VST3 host: scans installed VST3 plugins, loads **one at a time**, plays it from an on-screen MIDI keyboard |
-| Status | v2.1.0 — overhauled from the v1.0 single-file build | v1.0.0 — starter, not the DAW (no arranger, drums, looper, or save/load) |
+| Status | v3.0.0 — overhauled from the v1.0 single-file build | v1.0.0 — starter, not the DAW (no arranger, drums, looper, or save/load) |
 
 Build and run each one separately — they share nothing but the name.
 The native app is documented in `WhyteNoiseNativeDAW/README.md`.
@@ -38,7 +38,7 @@ is plain Web Audio, no npm audio libraries.
 
 ```
 whytenoise-x/
-├── package.json                 # name "whytenoise-x", version 2.1.0
+├── package.json                 # name "whytenoise-x", version 3.0.0
 ├── package-lock.json            # kept verbatim from v1.0 (see note below)
 ├── .gitignore
 ├── README.md                    # this file

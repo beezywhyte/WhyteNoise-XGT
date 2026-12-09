@@ -8,6 +8,6 @@ const { contextBridge } = require('electron');
 
 contextBridge.exposeInMainWorld('whytenoise-x', {
   name: 'WhyteNoise-X',
-  version: '2.1.0',
+  version: '3.0.0',
   platform: process.platform
 });
